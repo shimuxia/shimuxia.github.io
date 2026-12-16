@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{if(localStorage.getItem('qh-folio-theme')==='dark')document.documentElement.classList.add('dusk')}catch{}</script>
+<title>何企涵 · Quinn He — 个人作品集</title>
+<link rel="stylesheet" href="card.css"><link rel="stylesheet" href="folio.css">
+<header id="home"><a class="logo" href="#home">Quinn He</a>
+<nav><a href="#projects">作品</a><a href="#story">账号</a><a href="#awards">比赛</a><a href="#about">关于我</a><a href="#contact">联系</a></nav>
+<button class="valley" title="切换浅色与深色" aria-label="切换至深色模式" aria-pressed="false"><span>☾</span></button></header>
+<main>
+<section class="hero" data-motion-hero>
+<div class="panorama" aria-hidden="true"><div class="evening"></div><canvas id="wind"></canvas></div>
+<div class="intro intro-content">
+<h1>何企涵</h1>
+<p>我做网站和科研软件的交互设计，<br>也用游戏讲地理。</p>
+<div class="kicker">南京信息工程大学　·　数据科学与大数据技术</div>
+</div>
+<div class="credit"><button id="feature">向内扎根，向外生长 ↗</button></div>
+</section>
+<section id="projects"><div class="bar"><h2 data-motion-heading>作品集<small id="total"></small></h2><div id="filters"><button class="active" data-f="all">全部</button><button data-f="web">网站与产品</button><button data-f="media">创意互动</button><button data-f="lab">软件与工具</button></div></div>
+<div id="works"></div></section>
+<section id="story"><h2 data-motion-heading>我的账号</h2><div id="social"></div></section>
+<section id="awards"><h2>比赛经历</h2><div id="prizes"></div></section>
+<section id="about"><h2 data-motion-heading>关于我</h2><p>我叫何企涵，正在南京信息工程大学读数据科学与大数据技术。<br>做网站时，我喜欢琢磨第一次打开它的人会先点哪里。做视频时，我也常想，关掉旁白，光看画面能看懂吗？</p>
+<div class="links"><a href="https://github.com/shimuxia" target="_blank" rel="noopener">GitHub ↗</a><button id="cv">保存简历 ↓</button></div></section>
+<section id="contact"><h2>联系我</h2>
+<div class="contact-list">
+<div><small>QQ 邮箱</small><a href="mailto:3765230772@qq.com">3765230772@qq.com</a><button data-copy="3765230772@qq.com">复制邮箱</button></div>
+
+
+</div></section>
+</main><footer>© 2026 何企涵 · Quinn He<a href="#home">回到顶部 ↑</a></footer>
+<dialog data-lenis-prevent><form method="dialog"><button aria-label="关闭">×</button></form><div id="detail"></div><div class="pager"><button id="prev">← 上一个</button><span id="position"></span><button id="next">下一个 →</button></div></dialog>
+<article id="resume"><h1>何企涵</h1>南京信息工程大学 · 数据科学与大数据技术本科 · 2025.09 — 2029.06<br>3765230772@qq.com<h2 data-motion-heading>实习经历</h2><h3>善诚 · 前端设计实习</h3><p>参与新城汽车出口独立站的前端设计与优化，围绕海外买家的选车、查看服务和提交询盘设计页面，借助 AI 设计企业标志。</p><h2 data-motion-heading>项目与创作</h2><div id="entries"></div></article>
+<script src="./config.js"></script><script src="./portfolio-motion.js"></script><script src="folio.js"></script></html>
