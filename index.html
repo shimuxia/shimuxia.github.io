@@ -2,33 +2,70 @@
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{if(localStorage.getItem('qh-folio-theme')==='dark')document.documentElement.classList.add('dusk')}catch{}</script>
 <title>何企涵 · Quinn He — 个人作品集</title>
-<link rel="stylesheet" href="card.css"><link rel="stylesheet" href="folio.css">
+<link rel="stylesheet" href="card.css?v=0f135fb4c3"><link rel="stylesheet" href="folio.css?v=b92942f2dd">
 <header id="home"><a class="logo" href="#home">Quinn He</a>
 <nav><a href="#projects">作品</a><a href="#story">账号</a><a href="#awards">比赛</a><a href="#about">关于我</a><a href="#contact">联系</a></nav>
-<button class="valley" title="切换浅色与深色" aria-label="切换至深色模式" aria-pressed="false"><span>☾</span></button></header>
+<button class="theme" title="切换浅色与深色" aria-label="切换至深色模式" aria-pressed="false"><span>☾</span></button></header>
 <main>
-<section class="hero" data-motion-hero>
-<div class="panorama" aria-hidden="true"><div class="evening"></div><canvas id="wind"></canvas></div>
-<div class="intro intro-content">
-<h1>何企涵</h1>
-<p>我做网站和科研软件的交互设计，<br>也用游戏讲地理。</p>
-<div class="kicker">南京信息工程大学　·　数据科学与大数据技术</div>
-</div>
-<div class="credit"><button id="feature">向内扎根，向外生长 ↗</button></div>
+<section class="theater" aria-label="作品选映" aria-roledescription="轮播">
+  <div class="bio"><h1>何企涵</h1><p>我做网站和科研软件的交互设计，<br>也用游戏讲地理。</p></div>
+  <div class="booth">
+    <div class="light" aria-hidden="true"></div>
+    <button type="button" class="projector" aria-label="放映下一件作品" title="换一件作品">
+      <svg viewBox="0 0 218 157" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+        <defs>
+          <g id="wheel">
+            <path d="M0-19C25-19 26 18 1 19S-26-19 0-19Z" fill="var(--paper)"/>
+            <circle r="3" fill="currentColor"/>
+            <path d="M0-7v-7m0 21v7M6-3l6-4M6 3l6 4M-6-3l-6-4m6 10-6 4" stroke-width="4.5"/>
+          </g>
+        </defs>
+        <path d="M15 143q45-2 93 0m-61 4h23m50-4 81 1m-89 4h29m31 0h12" stroke-width="1.3"/>
+        <path d="M109 88l-13 53m64-53 18 53m-40-51-3 48m-32-19 65 1" stroke-width="2.3"/>
+        <path d="M100 83h73v7h-73Z" fill="var(--paper)"/>
+        <path d="M111 81l-1-39 54-1 2 41Z" fill="var(--paper)"/>
+        <path d="M166 55l12-1v16l-12-1zm13-1 12-6 1 26-14-5Z" fill="currentColor"/>
+        <path d="M157 50v22m-6-21v20m-6-19v17M119 76h17" stroke-width="1.6"/>
+        <path d="M122 22l9 25m23-25-14 25"/>
+        <g transform="translate(119 24)"><use class="wheel" href="#wheel"/></g>
+        <g transform="translate(161 21) scale(.88)"><use class="wheel" href="#wheel"/></g>
+        <path d="M110 63h14l5 9m-3-1h6" stroke-width="3"/>
+        <path d="M60 62c-15-4-11-26 4-25 16 1 15 27-4 25Zm0 1-2 6" stroke-width="3"/>
+        <path d="M53 69q-6 13-9 34l22 2 2-31-9-6Z" fill="var(--paper)" stroke-width="2.9"/>
+        <path d="M65 74l20 2 18-14m-44 16 22 9 19-4m-1-22 6 2m-6 18 4 2" stroke-width="3.1"/>
+        <path d="M45 101l20 1 16 17-7 4-18-14-16 14-6-5Z" fill="currentColor"/>
+        <path d="M75 121l12 19 7-1m-57-18-10 19 9 1" stroke-width="3.4"/>
+        <path d="M28 130l-12-5m10 10-15-1" stroke-width="1.6"/>
+        <path d="M197 46l8-6m-6 19 13-1m-14 15 10 4" stroke-width="2.1"/>
+      </svg>
+    </button>
+  </div>
+  <div class="stage">
+    <button type="button" class="screen" aria-label="查看作品详情"><img alt="" fetchpriority="high" draggable="false"></button>
+    <div class="captions">
+      <button class="film-title" aria-live="polite" aria-atomic="true"></button>
+      <div class="stepper">
+        <button type="button" id="rewind" aria-label="上一件精选作品"><svg viewBox="0 0 32 18" aria-hidden="true"><path d="M10 2 2 9l8 7M2 9h28"/></svg></button>
+        <span id="frame"></span>
+        <button type="button" id="advance" aria-label="下一件精选作品"><svg viewBox="0 0 32 18" aria-hidden="true"><path d="m22 2 8 7-8 7M30 9H2"/></svg></button>
+      </div>
+    </div>
+  </div>
 </section>
-<section id="projects"><div class="bar"><h2 data-motion-heading>作品集<small id="total"></small></h2><div id="filters"><button class="active" data-f="all">全部</button><button data-f="web">网站与产品</button><button data-f="media">创意互动</button><button data-f="lab">软件与工具</button></div></div>
+
+<section id="projects"><div class="bar"><h2>作品集<small id="total" aria-live="polite"></small></h2><div id="filters"><button class="active" data-f="all">全部</button><button data-f="web">网站与产品</button><button data-f="media">创意互动</button><button data-f="lab">软件与工具</button></div></div>
 <div id="works"></div></section>
-<section id="story"><h2 data-motion-heading>我的账号</h2><div id="social"></div></section>
+<section id="story"><h2>创作账号</h2><div id="social"></div></section>
 <section id="awards"><h2>比赛经历</h2><div id="prizes"></div></section>
-<section id="about"><h2 data-motion-heading>关于我</h2><p>我叫何企涵，正在南京信息工程大学读数据科学与大数据技术。<br>做网站时，我喜欢琢磨第一次打开它的人会先点哪里。做视频时，我也常想，关掉旁白，光看画面能看懂吗？</p>
+<section id="about"><h2>关于我</h2><p>做网站时，我喜欢琢磨第一次打开它的人会先点哪里。做视频时，我也常想，关掉旁白，光看画面能看懂吗？</p>
 <div class="links"><a href="https://github.com/shimuxia" target="_blank" rel="noopener">GitHub ↗</a><button id="cv">保存简历 ↓</button></div></section>
-<section id="contact"><h2>联系我</h2>
+<section id="contact"><h2>联系我</h2><svg class="post" viewBox="131 710 265 185" aria-hidden="true"></svg>
 <div class="contact-list">
-<div><small>QQ 邮箱</small><a href="mailto:3765230772@qq.com">3765230772@qq.com</a><button data-copy="3765230772@qq.com">复制邮箱</button></div>
+<div><small>邮箱</small><a href="mailto:3765230772@qq.com">3765230772@qq.com</a><button data-copy="3765230772@qq.com">复制邮箱</button></div>
 
 
 </div></section>
 </main><footer>© 2026 何企涵 · Quinn He<a href="#home">回到顶部 ↑</a></footer>
-<dialog data-lenis-prevent><form method="dialog"><button aria-label="关闭">×</button></form><div id="detail"></div><div class="pager"><button id="prev">← 上一个</button><span id="position"></span><button id="next">下一个 →</button></div></dialog>
-<article id="resume"><h1>何企涵</h1>南京信息工程大学 · 数据科学与大数据技术本科 · 2025.09 — 2029.06<br>3765230772@qq.com<h2 data-motion-heading>实习经历</h2><h3>善诚 · 前端设计实习</h3><p>参与新城汽车出口独立站的前端设计与优化，围绕海外买家的选车、查看服务和提交询盘设计页面，借助 AI 设计企业标志。</p><h2 data-motion-heading>项目与创作</h2><div id="entries"></div></article>
-<script src="./config.js"></script><script src="./portfolio-motion.js"></script><script src="folio.js"></script></html>
+<dialog aria-labelledby="project-title"><form method="dialog"><button aria-label="关闭">×</button></form><div id="detail"></div><div class="pager"><button id="prev">← 上一个</button><span id="position"></span><button id="next">下一个 →</button></div></dialog>
+<article id="resume"><h1>何企涵</h1>南京信息工程大学 · 数据科学与大数据技术本科 · 2025.09 — 2029.06<br>3765230772@qq.com<h2>实习经历</h2><h3>善诚 · 前端设计实习</h3><p>参与新城汽车出口独立站的前端设计与优化，围绕海外买家的选车、查看服务和提交询盘设计页面，借助 AI 设计企业标志。</p><h2>项目与创作</h2><div id="entries"></div></article>
+<script src="./config.js"></script><script src="folio.js?v=834470aea5"></script></html>

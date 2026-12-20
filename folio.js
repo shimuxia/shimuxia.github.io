@@ -81,14 +81,15 @@ function visual(p,full){
  const src=url(full?p.cover:p.thumb)
  return src?'<img alt="'+p.title+'" loading="'+(full?'eager':'lazy')+'" src="'+src+'">':''
 }
-let list=[],current=0
-function show(i){
+let list=[],current=0,sequence=[]
+function show(i,source=sequence){
+ sequence=source
  current=i
- const p=list[i], [title=p.title,,body=p.description]=notes[p.key]||[]
+ const p=sequence[i], [title=p.title,,body=p.description]=notes[p.key]||[]
  const [status,...destinations]=info[p.key]||['作品记录']
  if(p.cover&&!destinations.some(d=>d[1]===url(p.cover)))destinations.push(['查看原图',url(p.cover)])
  const d=$('#detail'); d.dataset.project=p.key
- d.innerHTML='<h2>'+title+'</h2><div class="availability">'+status+'</div><div class="actions"></div><div class="preview">'+visual(p,true)+'</div><p>'+body+'</p>'
+ d.innerHTML='<h2 id="project-title">'+title+'</h2><div class="availability">'+status+'</div><div class="actions"></div><div class="preview">'+visual(p,true)+'</div><p>'+body+'</p>'
  for(const dest of destinations)d.querySelector('.actions').append(link(dest))
  if(p.cover){
   const a=link([title,url(p.cover)]),img=d.querySelector('img')
@@ -116,8 +117,8 @@ function show(i){
    d.querySelector('.preview').before(controls)
   }
  }
- $('#prev').disabled=i===0;$('#next').disabled=i===list.length-1
- $('#position').textContent=(i+1)+' / '+list.length
+ $('#prev').disabled=i===0;$('#next').disabled=i===sequence.length-1
+ $('#position').textContent=(i+1)+' / '+sequence.length
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
 }
@@ -125,20 +126,20 @@ $('#prev').onclick=()=>show(current-1)
 $('#next').onclick=()=>show(current+1)
 modal.onkeydown=e=>{
  if(e.key==='ArrowLeft'&&current>0)show(current-1)
- if(e.key==='ArrowRight'&&current+1<list.length)show(current+1)
+ if(e.key==='ArrowRight'&&current+1<sequence.length)show(current+1)
 }
-modal.onclick=e=>{if(e.target===modal)modal.close()}
+modal.onclick=e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}}
 function render(f){
  list=items.filter(p=>f==='all'||p.category===f)
  $('#total').textContent='2026 · '+list.length+' 件'
  $('#works').replaceChildren()
  list.forEach((p,i)=>{
  const [title=p.title,sub=p.summary]=notes[p.key]||[]
- const n=rank(p.key),date=order[n]?.[1]||p.period
+ const date=order[rank(p.key)]?.[1]||p.period
  const el=document.createElement('button')
  el.dataset.key=p.key
- el.innerHTML='<figure>'+visual(p,false)+'</figure><div class="when">'+date+'</div><b><small>'+String(n+1).padStart(2,'0')+'</small>'+title+'</b><em>'+sub+'</em>'
- el.onclick=()=>show(i)
+ el.innerHTML='<figure>'+visual(p,false)+'</figure><div class="when">'+date+'</div><b><small>'+String(items.indexOf(p)+1).padStart(2,'0')+'</small>'+title+'</b><em>'+sub+'</em>'
+ el.onclick=()=>show(i,list)
  $('#works').append(el)
  })
  document.dispatchEvent(new Event('portfolio:layout'))
@@ -146,7 +147,7 @@ function render(f){
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('[data-f]').forEach(k=>{k.classList.toggle('active',k===b);k.setAttribute('aria-pressed',k===b)})
  render(b.dataset.f)})
-$('.active').click()
+$('[data-f=all]').click()
 function copyName(platform,name){
  const b=document.createElement('button')
  b.textContent=platform+' · 复制名称'
@@ -179,9 +180,9 @@ for(const b of document.querySelectorAll('[data-copy]')){
  const label=b.textContent
  b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='已复制';setTimeout(()=>b.textContent=label,1600)}catch{prompt(label,b.dataset.copy)}}
 }
-$('#entries').innerHTML=['pixel-geography','music','xinqing','furnace'].map(k=>'<h3>'+notes[k][0]+'</h3><p>'+notes[k][2]+'</p>').join('')
+$('#entries').innerHTML=['pixel-geography','yy-workstation','xinqing','furnace'].map(k=>'<h3>'+notes[k][0]+'</h3><p>'+notes[k][2]+'</p>').join('')
 $('#cv').onclick=()=>window.print()
-const themeButton=$('.valley')
+const themeButton=$('.theme')
 function syncTheme(){
  const dark=document.documentElement.classList.contains('dusk')
  themeButton.setAttribute('aria-pressed',dark)
@@ -195,75 +196,69 @@ themeButton.onclick=()=>{
  syncTheme()
  try{localStorage.setItem('qh-folio-theme',dark?'dark':'light')}catch{}
 }
-$('#feature').onclick=()=>{
- if(!list.some(p=>p.key==='growth'))$('[data-f=all]').click()
- show(list.findIndex(p=>p.key==='growth'))
-}
 
-// Bring each row into view once. Keep native scrolling and keyboard navigation.
-const observeCards=new IntersectionObserver(entries=>{
- for(const {target,isIntersecting} of entries)if(isIntersecting){
-  const col=Math.round((target.getBoundingClientRect().left-$('#works').getBoundingClientRect().left)/target.offsetWidth)
-  target.style.setProperty('--wait',Math.max(0,col)*70+'ms')
-  target.classList.add(target.matches('#works button')?'entering':'story-in')
-  observeCards.unobserve(target)
- }
-},{rootMargin:'0px 0px -3%'})
-function watchWorks(){
- observeCards.disconnect()
- document.querySelectorAll('#works button,#social>div,#prizes>div').forEach(x=>observeCards.observe(x))
+// The reel has its own sequence. A detail opened from the reel must never change the gallery filter.
+const reel=['xincheng','yy-workstation','galgame'].map(key=>items.find(p=>p.key===key)).filter(Boolean)
+const stage=$('.theater'), still=$('.screen img')
+let currentFrame=0
+function selectFrame(n){
+ currentFrame=(n+reel.length)%reel.length
+ const project=reel[currentFrame]
+ const title=notes[project.key]?.[0]||project.title
+ const frame=$('#frame')
+ frame.textContent=String(currentFrame+1).padStart(2,'0')+' / '+String(reel.length).padStart(2,'0')
+ $('.film-title').textContent=title+' ↗'
+ $('.screen').setAttribute('aria-label','查看'+title+'详情')
+ still.alt=title
+ still.src=url(project.cover)
+ stage.dataset.frame=project.key
 }
-document.addEventListener('portfolio:layout',watchWorks)
-watchWorks()
+function step(delta){
+ selectFrame(currentFrame+delta)
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const opts={duration:460,easing:'cubic-bezier(.19,.7,.3,1)'}
+ for(const wheel of document.querySelectorAll('.wheel')){
+  wheel.animate([{transform:'rotate(0)'},{transform:'rotate('+delta*180+'deg)'}],opts)
+ }
+ $('.light').animate([{opacity:.45},{opacity:1},{opacity:.65},{opacity:1}],opts)
+ still.animate([{opacity:.7,transform:'translateY(5px)'},{opacity:1,transform:'none'}],opts)
+}
+selectFrame(0)
+$('#rewind').onclick=()=>step(-1)
+$('#advance').onclick=$('.projector').onclick=()=>step(1)
+$('.film-title').onclick=$('.screen').onclick=()=>show(currentFrame,reel)
+stage.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault()
+  step(e.key==='ArrowRight'?1:-1)
+ }
+})
+let startTouch, swipeTime=-Infinity
+const screenButton=$('.screen')
+screenButton.addEventListener('pointerdown',()=>{swipeTime=-Infinity})
+screenButton.addEventListener('touchstart',e=>{
+ swipeTime=-Infinity
+ startTouch=e.touches.length===1?e.touches[0]:null
+},{passive:true})
+screenButton.addEventListener('touchend',e=>{
+ if(!startTouch)return
+ const dx=e.changedTouches[0].clientX-startTouch.clientX
+ const dy=e.changedTouches[0].clientY-startTouch.clientY
+ startTouch=null
+ if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.6){
+   swipeTime=performance.now()
+   step(dx<0?1:-1)
+ }
+},{passive:true})
+screenButton.addEventListener('click',e=>{
+ if(e.detail&&performance.now()-swipeTime<400)e.stopImmediatePropagation()
+},true)
 
-// A breeze across the ink drawing. The leaves respond to movement and taps.
-function animateTree(){
- const hero=$('.hero'),canvas=$('#wind'),ctx=canvas.getContext('2d')
- const reduce=matchMedia('(prefers-reduced-motion: reduce)')
- let w,h,task,visible=false,time=0,last=0,pointer=null
- const leaves=Array.from({length:19},(_,i)=>({seed:i*2.399,u:(i*.618)%1,x:0,y:0}))
- function resize(){
-  const ratio=Math.min(2,devicePixelRatio)
-  w=canvas.clientWidth;h=canvas.clientHeight
-  canvas.width=w*ratio;canvas.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0)
- }
- new ResizeObserver(resize).observe(canvas)
- function breeze(e){
-  if(reduce.matches)return
-  const r=canvas.getBoundingClientRect()
-  pointer={x:e.clientX-r.left,y:e.clientY-r.top,t:time}
-  hero.style.setProperty('--drift',Math.max(-5,Math.min(5,(pointer.x/r.width-.5)*10))+'px')
- }
- hero.addEventListener('pointermove',breeze,{passive:true})
- hero.addEventListener('pointerdown',breeze,{passive:true})
- hero.addEventListener('pointerleave',()=>hero.style.removeProperty('--drift'))
- function paint(now){
-  const dt=Math.min((now-last)/1000,.05);last=now;time+=dt
-  ctx.clearRect(0,0,w,h)
-  const isDark=document.documentElement.classList.contains('dusk')
-  for(const l of leaves){
-   const k=l.seed
-   const u=(l.u+time*(.044+.014*Math.cos(k)))%1
-   const x=w*(.26+.65*u+.045*Math.sin(k+u*8)),y=h*(.32+.13*Math.sin(k*3)+.43*u+.08*Math.sin(k+u*11))
-   if(pointer&&time-pointer.t<.65){
-    const dx=x-pointer.x,dy=y-pointer.y,d=Math.hypot(dx,dy)
-    if(d<135){const f=(135-d)*dt*2/(d+1);l.x+=dx*f;l.y+=dy*f}
-   }
-   l.x*=Math.exp(-dt*2);l.y*=Math.exp(-dt*2)
-   ctx.save();ctx.translate(x+l.x,y+l.y);ctx.rotate(k+u*9+Math.sin(time+k))
-   const s=Math.min(1.3,w/620)*(.8+.28*Math.cos(k))
-   ctx.scale(s,s*(.68+.3*Math.sin(time*2+k)))
-   ctx.globalAlpha=Math.min(1,u*8,(1-u)*6)*.65
-   ctx.fillStyle=isDark?'#ffe1a3':k%3<1?'#965327':'#43382b'
-   ctx.beginPath();ctx.moveTo(-6,0);ctx.quadraticCurveTo(0,-5,6,0);ctx.quadraticCurveTo(0,4,-6,0);ctx.fill();ctx.restore()
-  }
-  task=requestAnimationFrame(paint)
- }
- function update(){
-  cancelAnimationFrame(task);ctx.clearRect(0,0,w,h)
-  if(visible&&!document.hidden&&!reduce.matches)task=requestAnimationFrame(paint)
- }
- new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()}).observe(canvas)
- document.addEventListener('visibilitychange',update);reduce.addEventListener('change',update)
-}
-animateTree()
+// One tiny courier leans into the envelope at the end of the page.
+$('.post').innerHTML=`<g stroke-width="4">
+ <path d="M146 865h79m16 0 120 1m-206-10h14m-10-11 14 1" stroke-width="2"/>
+ <path d="M261 782l107-18 12 80-107 19Z" fill="var(--paper)"/>
+ <path d="M261 783l64 34 42-53m-93 98 34-55m33-8 39 44" stroke-width="3"/>
+ <path d="M225 781c-22-9-9-38 11-30 18 7 9 36-11 30ZM224 784l-27 39 27 12 2 27 10 1m-39-40-13 36-10-2M220 790l22 5 20-5m-48 10 24 12 27-3"/>
+ <path d="M210 796l-18 23 20 9 10-23Z" fill="currentColor"/>
+</g>`
